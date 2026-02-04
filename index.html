@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MBTI 간단 진단 검사</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Noto Sans KR', sans-serif;
+            background-color: #f8fafc;
+        }
+        .progress-bar {
+            transition: width 0.3s ease-in-out;
+        }
+        .fade-in {
+            animation: fadeIn 0.5s ease-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-4">
+
+    <div id="app" class="max-w-2xl w-full bg-white rounded-2xl shadow-xl overflow-hidden">
+        <!-- Start Screen -->
+        <div id="start-screen" class="p-8 text-center">
+            <h1 class="text-3xl font-bold text-indigo-600 mb-4">MBTI 간단 진단</h1>
+            <p class="text-gray-600 mb-8">약 3분 내외로 소요되는 간단한 성격 유형 검사입니다.<br>평소 자신의 모습에 더 가까운 것을 선택해주세요.</p>
+            <button onclick="startTest()" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-4 px-10 rounded-full transition-all transform hover:scale-105">
+                검사 시작하기
+            </button>
+        </div>
+
+        <!-- Question Screen -->
+        <div id="question-screen" class="hidden p-8">
+            <div class="mb-6">
+                <div class="flex justify-between items-center mb-2">
+                    <span id="progress-text" class="text-sm font-medium text-indigo-600">질문 1 / 20</span>
+                    <span id="percentage-text" class="text-sm text-gray-400">0%</span>
+                </div>
+                <div class="w-full bg-gray-200 rounded-full h-2">
+                    <div id="progress-bar" class="progress-bar bg-indigo-600 h-2 rounded-full" style="width: 0%"></div>
+                </div>
+            </div>
+
+            <div id="question-content" class="fade-in">
+                <h2 id="question-title" class="text-xl font-bold text-gray-800 mb-8 min-h-[60px]">질문 내용이 여기에 표시됩니다.</h2>
+                <div class="space-y-4">
+                    <button onclick="selectOption(1)" class="w-full text-left p-4 border-2 border-gray-100 hover:border-indigo-400 hover:bg-indigo-50 rounded-xl transition-all group">
+                        <span id="opt1-text" class="text-gray-700 group-hover:text-indigo-700 font-medium">옵션 1</span>
+                    </button>
+                    <button onclick="selectOption(2)" class="w-full text-left p-4 border-2 border-gray-100 hover:border-indigo-400 hover:bg-indigo-50 rounded-xl transition-all group">
+                        <span id="opt2-text" class="text-gray-700 group-hover:text-indigo-700 font-medium">옵션 2</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Result Screen -->
+        <div id="result-screen" class="hidden p-8 text-center">
+            <h2 class="text-xl text-gray-500 mb-2">당신의 성격 유형은</h2>
+            <div id="mbti-type" class="text-6xl font-black text-indigo-600 mb-4">INTJ</div>
+            <p id="mbti-desc" class="text-gray-700 leading-relaxed mb-8 bg-gray-50 p-6 rounded-xl italic">
+                성격에 대한 상세 설명이 여기에 들어갑니다.
+            </p>
+            
+            <div class="grid grid-cols-2 gap-4 mb-8">
+                <div class="p-3 bg-indigo-50 rounded-lg"><span class="block text-xs text-gray-400">에너지 방향</span><span id="trait-ei" class="font-bold">E/I</span></div>
+                <div class="p-3 bg-indigo-50 rounded-lg"><span class="block text-xs text-gray-400">인식 방식</span><span id="trait-sn" class="font-bold">S/N</span></div>
+                <div class="p-3 bg-indigo-50 rounded-lg"><span class="block text-xs text-gray-400">판단 근거</span><span id="trait-tf" class="font-bold">T/F</span></div>
+                <div class="p-3 bg-indigo-50 rounded-lg"><span class="block text-xs text-gray-400">생활 양식</span><span id="trait-jp" class="font-bold">J/P</span></div>
+            </div>
+
+            <button onclick="location.reload()" class="text-indigo-600 font-medium hover:underline">다시 검사하기</button>
+        </div>
+    </div>
+
+    <script>
+        const questions = [
+            // E (1) vs I (2)
+            { q: "새로운 사람들과 만나는 자리에 가면 나는?", a1: "먼저 말을 걸며 분위기를 주도한다", a2: "누가 말을 걸어줄 때까지 기다리는 편이다", type: "EI" },
+            { q: "주말에 집에서 혼자 시간을 보낼 때 나는?", a1: "조금 답답하고 사람을 만나고 싶어진다", a2: "에너지가 충전되는 느낌을 받으며 즐겁다", type: "EI" },
+            { q: "친구와 대화할 때 나의 스타일은?", a1: "듣는 것보다 말하는 양이 더 많다", a2: "주로 듣는 편이며 리액션을 잘해준다", type: "EI" },
+            { q: "다수가 참여하는 회의나 모임에서 나는?", a1: "내 의견을 스스럼없이 말한다", a2: "의견이 정리될 때까지 신중히 생각한다", type: "EI" },
+            { q: "스트레스를 풀 때 주로 하는 활동은?", a1: "친구들과 만나 수다를 떤다", a2: "혼자 영화를 보거나 독서를 한다", type: "EI" },
+
+            // S (1) vs N (2)
+            { q: "사과를 보면 드는 생각은?", a1: "빨갛다, 맛있겠다, 아삭하겠다", a2: "백설공주, 애플(기업), 뉴턴의 중력", type: "SN" },
+            { q: "무언가를 배울 때 나는?", a1: "구체적이고 실제적인 활용법이 중요하다", a2: "전체적인 개념과 원리를 이해하는 게 중요하다", type: "SN" },
+            { q: "미래에 대한 계획을 세울 때?", a1: "현실적으로 가능한 범위를 먼저 고려한다", a2: "상상력을 동원해 다양한 가능성을 꿈꾼다", type: "SN" },
+            { q: "설명서를 읽을 때 나는?", a1: "단계별로 하나씩 꼼꼼히 읽어본다", a2: "대충 훑어보고 감으로 시작하는 편이다", type: "SN" },
+            { q: "이야기를 할 때 나는?", a1: "정확한 팩트와 경험 위주로 말한다", a2: "비유나 상징을 섞어 창의적으로 표현한다", type: "SN" },
+
+            // T (1) vs F (2)
+            { q: "친구의 고민 상담을 해줄 때 나는?", a1: "냉철한 해결책을 제시해 주려 한다", a2: "먼저 공감해주고 위로의 말을 건넨다", type: "TF" },
+            { q: "결정을 내릴 때 더 중요하게 생각하는 것은?", a1: "논리적이고 객관적인 이유", a2: "나와 주변 사람들의 감정", type: "TF" },
+            { q: "친구가 '나 우울해서 화분 샀어'라고 한다면?", a1: "무슨 화분 샀어? 왜 우울해?", a2: "우울했구나... 무슨 일 있었어?", type: "TF" },
+            { q: "영화나 드라마를 볼 때 나는?", a1: "스토리의 개연성과 완성도를 따진다", a2: "등장인물의 감정에 이입해 눈물을 흘리기도 한다", type: "TF" },
+            { q: "비판을 받았을 때 나의 반응은?", a1: "그 내용이 타당한지 분석해본다", a2: "나를 미워하는 건 아닌지 상처를 받는다", type: "TF" },
+
+            // J (1) vs P (2)
+            { q: "여행을 가기 전 나의 모습은?", a1: "시간 단위로 꼼꼼하게 계획을 짠다", a2: "목적지만 정하고 발길 닿는 대로 다닌다", type: "JP" },
+            { q: "일을 처리할 때 나의 방식은?", a1: "마감 기한을 여유 있게 두고 미리 끝낸다", a2: "벼락치기 스타일로 마지막에 집중력을 발휘한다", type: "JP" },
+            { q: "내 책상이나 방의 상태는?", a1: "물건들이 제자리에 잘 정돈되어 있다", a2: "자유롭게 놓여있지만 나만 아는 규칙이 있다", type: "JP" },
+            { q: "약속 시간이 갑자기 변경된다면?", a1: "계획이 틀어져서 다소 스트레스를 받는다", a2: "그럴 수도 있지 하며 유연하게 대처한다", type: "JP" },
+            { q: "목표를 정할 때 나는?", a1: "세부적인 체크리스트를 만든다", a2: "큰 방향만 잡고 상황에 맞춰 조정한다", type: "JP" }
+        ];
+
+        const results = {
+            "ISTJ": "청렴결백한 논리주의자. 사실에 근거하여 사고하며 책임감이 강합니다.",
+            "ISFJ": "용감한 수호자. 소중한 사람들을 보호하고 헌신하며 다정다감합니다.",
+            "INFJ": "선의의 옹호자. 조용하고 신비로우며 샘솟는 영감으로 가득한 이상주의자입니다.",
+            "INTJ": "용의주도한 전략가. 상상력이 풍부하며 철저한 계획을 세우는 전략가입니다.",
+            "ISTP": "만능 재주꾼. 대담하고 현실적인 성향으로 다양한 도구 사용에 능숙합니다.",
+            "ISFP": "호기심 많은 예술가. 새로운 것을 시도하고 도전하며 개방적인 태도를 지닙니다.",
+            "INFP": "열정적인 중재자. 상냥하고 이타적이며 더 나은 세상을 만들고자 노력합니다.",
+            "INTP": "논리적인 사색가. 끊임없이 지적 호기심을 추구하는 혁신가입니다.",
+            "ESTP": "모험을 즐기는 사업가. 직관이 뛰어나며 에너지가 넘치고 행동 지향적입니다.",
+            "ESFP": "자유로운 영혼의 연예인. 즉흥적이고 에너지가 넘치며 주변을 즐겁게 합니다.",
+            "ENFP": "재기발랄한 활동가. 열정적이고 창의적이며 사교적인 자유로운 영혼입니다.",
+            "ENTP": "뜨거운 논쟁을 즐기는 변론가. 지적인 도전을 두려워하지 않는 똑똑한 분석가입니다.",
+            "ESTJ": "엄격한 관리자. 사물과 사람을 관리하는 데 뛰어난 실무형 리더입니다.",
+            "ESFJ": "사교적인 외교관. 타인에게 관심을 쏟으며 협력적인 태도로 인기가 많습니다.",
+            "ENFJ": "정의로운 사회운동가. 넘치는 카리스마로 청중을 압도하는 타고난 리더입니다.",
+            "ENTJ": "대담한 통솔자. 넘치는 자신감으로 목표를 향해 나아가는 리더십이 강합니다."
+        };
+
+        let currentIdx = 0;
+        let scores = { EI: 0, SN: 0, TF: 0, JP: 0 };
+
+        function startTest() {
+            document.getElementById('start-screen').classList.add('hidden');
+            document.getElementById('question-screen').classList.remove('hidden');
+            showQuestion();
+        }
+
+        function showQuestion() {
+            const q = questions[currentIdx];
+            document.getElementById('question-title').innerText = q.q;
+            document.getElementById('opt1-text').innerText = q.a1;
+            document.getElementById('opt2-text').innerText = q.a2;
+            
+            // Progress update
+            const progress = ((currentIdx) / questions.length) * 100;
+            document.getElementById('progress-bar').style.width = progress + '%';
+            document.getElementById('progress-text').innerText = `질문 ${currentIdx + 1} / ${questions.length}`;
+            document.getElementById('percentage-text').innerText = Math.floor(progress) + '%';
+        }
+
+        function selectOption(choice) {
+            const q = questions[currentIdx];
+            // 1번 선택 시 각 성향의 앞 글자(E, S, T, J) 가중치 부여를 위해 점수 증가
+            // 여기서는 단순 합산 후 절반 초과 여부로 판단
+            if (choice === 1) scores[q.type]++;
+
+            currentIdx++;
+
+            if (currentIdx < questions.length) {
+                // Next question animation
+                const content = document.getElementById('question-content');
+                content.classList.remove('fade-in');
+                void content.offsetWidth; // Trigger reflow
+                content.classList.add('fade-in');
+                showQuestion();
+            } else {
+                showResult();
+            }
+        }
+
+        function showResult() {
+            document.getElementById('question-screen').classList.add('hidden');
+            document.getElementById('result-screen').classList.remove('hidden');
+
+            // MBTI 결정 (5문제 중 3문제 이상 선택 시 앞 글자)
+            const mbti = 
+                (scores.EI >= 3 ? "E" : "I") +
+                (scores.SN >= 3 ? "S" : "N") +
+                (scores.TF >= 3 ? "T" : "F") +
+                (scores.JP >= 3 ? "J" : "P");
+
+            document.getElementById('mbti-type').innerText = mbti;
+            document.getElementById('mbti-desc').innerText = results[mbti];
+
+            // 상세 지표 표시
+            document.getElementById('trait-ei').innerText = scores.EI >= 3 ? "외향형(E)" : "내향형(I)";
+            document.getElementById('trait-sn').innerText = scores.SN >= 3 ? "감각형(S)" : "직관형(N)";
+            document.getElementById('trait-tf').innerText = scores.TF >= 3 ? "사고형(T)" : "감정형(F)";
+            document.getElementById('trait-jp').innerText = scores.JP >= 3 ? "판단형(J)" : "인식형(P)";
+        }
+    </script>
+</body>
+</html>
